@@ -94,23 +94,24 @@ CUR=I("Curd","150 g",90,5), CUR1=I("Curd","100 g",60,3.5), FRU=I("Fruit","1 medi
 var RJ=I("Rajma","1 katori",160,8), CH1=I("Chole","1 katori",170,8), P1=I("Chapati","1 (30 g atta, no ghee)",110,3.5), R1=I("Cooked rice","100 g, 1 small katori",130,3), SAB1=SAB, CURS=CUR1;
 var DALS=I("Dal","1 katori",150,8), EGGS=I("Eggs, boiled or omelette","2, with 1 tsp oil",190,12);
 /* by weekday, Sunday first: [breakfast, tip, lunch, tip, dinner, tip] ; lunch and dinner are the family dishes */
+var TOAST=I("Brown bread toast","1 slice",75,3), AVO=I("Avocado","half, mashed on the toast",110,1.5), BOILED=I("Eggs, boiled or poached","2",145,12);
 var MEALS=[
-[[EGGS,I("Brown bread","1 slice",75,3),FRU],"",
+[[TOAST,AVO,BOILED],"Mash the avocado with lemon, salt and chilli.",
  [R1,DALS,SAB,CURS,SAL],"Family lunch: rice, dal, sabzi.",
  [I("Paneer tikka","100 g",245,20),P1,SAL],"Family dinner: paneer tikka and dal. Take 1 chapati, and dal only if still hungry."],
-[[I("Besan chilla","2 small (50 g besan, 1 tsp oil)",240,11),CURS],"",
+[[TOAST,AVO,BOILED],"Mash the avocado with lemon, salt and chilli.",
  [P1,DALS,SAB,CURS,SAL],"Family lunch: chapati, dal, sabzi.",
  [I("Paneer bhurji","100 g paneer, 1 tsp oil",245,20),P1,SAB],"Family dinner: paneer bhurji and chapati."],
 [[I("Moong dal chilla","2 small (50 g dry dal, 1 tsp oil)",220,12),CURS],"No egg today.",
  [R1,RJ,SAB,CURS,SAL],"Family lunch: rajma and rice.",
  [I("Matar paneer","75 g paneer, 50 g peas, 1 tsp oil",215,18),P1,SAB,CURS],"Family dinner: matar paneer and chapati."],
-[[I("Oats","40 g",150,5),I("Double-toned milk","150 ml",70,5),I("Roasted peanuts","10 g",60,2.5)],"",
+[[TOAST,AVO,BOILED],"Mash the avocado with lemon, salt and chilli.",
  [P1,DALS,SAB,CURS,SAL],"Family lunch: chapati, dal, sabzi.",
  [R1,DALS,SAB,CUR,SAL],"Family dinner: dal, rice, sabzi."],
-[[I("Moong dal chilla","2 small (50 g dry dal, 1 tsp oil)",220,12),CURS],"",
+[[TOAST,AVO,BOILED],"Mash the avocado with lemon, salt and chilli.",
  [R1,CH1,SAB,CURS,SAL],"Family lunch: chole and rice.",
  [I("Firm tofu or paneer","150 g tofu or 100 g paneer, 1 tsp oil",225,19),P1,I("Palak or other sabzi","1 katori, 1 tsp oil",100,3)],"Family dinner: palak with tofu or paneer."],
-[[I("Vegetable poha","60 g dry, 1 tsp oil",270,5),CURS],"",
+[[TOAST,AVO,BOILED],"Mash the avocado with lemon, salt and chilli.",
  [P1,DALS,SAB,CURS,SAL],"Family lunch: chapati, dal, sabzi.",
  [I("Egg curry","2 eggs, 1 tsp oil",190,12),P1,SAB,CURS],"Family dinner: egg curry. Paneer for anyone not having egg."],
 [[I("Paneer paratha","1 (30 g atta, 50 g paneer, 1 tsp ghee)",270,13),CURS],"No egg today.",
