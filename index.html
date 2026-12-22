@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tracker">
+<meta name="robots" content="noindex,nofollow">
+<title>Daily tracker</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--dim:#6e6e73;--line:#e3e3e8;--yes:#1a7f37;--no:#c62828;--acc:#0a66c2;--warn:#fff4ce}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--dim:#a1a1a6;--line:#38383a;--yes:#32a852;--no:#e5534b;--acc:#4aa3ff;--warn:#4a3b00}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(76px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+main{max-width:560px;margin:0 auto;padding:12px}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:18px 0 6px}
+.dim{color:var(--dim);font-size:14px}
+.card{background:var(--card);border-radius:12px;padding:0 12px;margin:8px 0}
+.pad{padding:12px}
+.row{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row>div{flex:1;min-width:0}
+button,input,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;cursor:pointer}
+button.y[aria-pressed=true]{background:var(--yes);border-color:var(--yes);color:#fff}
+button.n[aria-pressed=true]{background:var(--no);border-color:var(--no);color:#fff}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:center}
+.wide{width:100%;margin:6px 0;padding:8px}
+input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+label{display:block;margin:10px 0;font-size:14px}
+.warn{background:var(--warn);border-radius:12px;padding:12px;margin:8px 0}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--yes)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:6px}
+nav button{flex:1;border:0}
+nav button[aria-current=true]{color:var(--acc);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<div id="nojs" class="warn"><b>This viewer is not running the tracker.</b> The iPhone Files preview cannot run it. Open the web address in Safari, then use Share, Add to Home Screen.</div>
+<div id="app"></div>
+</main>
+<nav id="tabs"></nav>
+<script>
+"use strict";
+document.getElementById("nojs").remove();
+var KEY="tracker-v1", DAY=864e5;
+function d(s){var p=s.split("-");return new Date(Date.UTC(+p[0],p[1]-1,+p[2]))}
+function iso(t){return t.toISOString().slice(0,10)}
+function add(s,n){return iso(new Date(+d(s)+n*DAY))}
+function today(){var n=new Date();return iso(new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())))}
+var START="2026-12-23", END="2027-03-14", BULK="2027-02-17";
+function clamp(s){return s<START?START:s>END?END:s}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
+function nice(s,o){return d(s).toLocaleDateString("en-GB",Object.assign({timeZone:"UTC"},o||{weekday:"short",day:"numeric",month:"short"}))}
+
+var store={days:{},weeks:{},bulk:BULK}, saveOK=true;
+try{var raw=localStorage.getItem(KEY);if(raw)store=Object.assign(store,JSON.parse(raw));localStorage.setItem(KEY,JSON.stringify(store))}catch(e){saveOK=false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));saveOK=true}catch(e){saveOK=false}}
+
+/* meals by weekday, Sunday first */
+var MEALS=[
+["2 eggs, 2 slices brown bread","150 g cooked rice, 1 katori dal, 1 katori sabzi, 150 g curd","100 g low-fat paneer tikka, 1 chapati, 1 katori dal, salad"],
+["2 besan chillas (50 g besan), 100 g curd","2 chapatis, 1 katori dal, 1 katori sabzi, 150 g curd","100 g low-fat paneer bhurji, 2 chapatis, 1 katori sabzi"],
+["2 eggs, 2 slices brown bread","150 g cooked rice, 1 large katori rajma, 1 katori sabzi, 150 g curd","40 g dry soya chunk curry, 2 chapatis, 1 katori sabzi"],
+["50 g oats cooked in water, 1 banana, 5 almonds","2 chapatis, 1 katori dal, 1 katori sabzi, 150 g curd","150 g chicken breast (raw weight), 150 g cooked rice, 1 katori sabzi"],
+["2 moong dal chillas (50 g dry dal), 100 g curd","150 g cooked rice, 1 large katori chole, 1 katori sabzi, 150 g curd","150 g firm tofu or 100 g paneer, 2 chapatis, sabzi"],
+["Vegetable poha (60 g dry) with 10 g peanuts","2 chapatis, 1 katori dal, 1 katori sabzi, 150 g curd","2 whole eggs and 2 whites as curry, 2 chapatis, 1 katori sabzi"],
+["1 paneer paratha (50 g low-fat paneer, 1 tsp ghee), 100 g curd","150 g cooked rice, 1 large katori rajma, 1 katori sabzi, 150 g curd","150 g chicken breast, 2 chapatis, salad"]];
+
+var WORK={
+A:["Lower A: quads",[["Squat (machine)","warm-up 20 kg × 10, then 3 × 10 at 40 kg"],["Bulgarian split squat","2 × 10 a leg, 10 kg"],["Lying leg curl","35 kg × 11, 11, 10"],["Leg extension","3 × 12 at 60 kg"],["Standing calf raise","3 × 12 at 77 kg"],["Cable crunch","30 kg × 14, 14, 12"]]],
+B:["Upper A: chest and rows",[["Dumbbell bench press","warm-up 30 × 10, then 50 × 8, 45 × 11, 45 × 11"],["Chest-supported row","3 × 10 at 45 kg"],["Incline press (machine)","2 × 12 at 27 kg"],["Lat pulldown","3 × 12 at 40 kg"],["Lateral raise","15 kg × 12, 11, 10"],["Triceps pushdown","30 kg × 12, 12, 10"],["Cable curl","30 kg × 12, 12, 10"]]],
+C:["Lower B: hamstrings and glutes",[["Dumbbell Romanian deadlift","3 × 10 at 35 kg"],["Leg press","warm-up 60 × 8, then 100 × 8, 90 × 10, 90 × 10"],["Hip thrust (barbell)","2 × 12 at 45 kg"],["Leg curl","40 × 8, 35 × 11"],["Hip abduction","2 × 12 at 41 kg"],["Hip adduction","2 × 12 at 32 kg"],["Calf raise","2 × 12 at 77 kg"]]],
+D:["Upper B: back and shoulders",[["Lat pulldown","3 × 10 at 45 kg"],["Incline dumbbell press","35 kg × 11, 11, 10"],["Seated row","35 kg × 11, 11, 10"],["Shoulder press (machine)","2 × 10 at 30 kg"],["Chest fly","2 × 12 at 45 kg"],["Rear delt","2 × 12 at 35 kg"],["Preacher curl","25 kg × 12, 12, 10"],["Overhead triceps extension","3 × 12 at 25 kg"]]]};
+
+var FIRST={"2026-12-23":"A","2026-12-24":"B","2026-12-26":"C","2026-12-27":"D"};
+function workout(s){if(s<"2026-12-28")return FIRST[s];return{1:"A",2:"B",4:"C",5:"D"}[d(s).getUTCDay()]}
+function week(s){return Math.floor((+d(s)-+d("2026-12-21"))/(7*DAY))+1}
+function deload(s){var w=week(s);return w===6||w===12}
+function bulk(s){return s>=store.bulk}
+
+/* [id,label,text] */
+function items(s){
+ var w=d(s).getUTCDay(), m=MEALS[w], b=bulk(s), out=[
+ ["shake1","Whey shake 1 + creatine","1 scoop in 250 ml double-toned milk, 3–4 g creatine"],
+ ["bf","Breakfast",m[0]],
+ ["skyr","Skyr","150 g"],
+ ["lunch","Lunch",m[1]+(b?" + 1 extra chapati":"")],
+ ["snack","Evening snack","1 fruit and 30 g roasted chana"+(b?" + 20 g nuts":"")],
+ ["dinner","Dinner",m[2]+(b?" + 1 extra chapati":"")],
+ ["shake2","Whey shake 2","1 scoop in 250 ml double-toned milk"],
+ ["steps","Steps","build up to 10,000"],
+ ["water","Water","2.5–3 L"],
+ ["sleep","Sleep","7–9 hours last night"]];
+ return out;
+}
+function exercises(s){var k=workout(s);return k?WORK[k][1].map(function(e,i){return["x"+i,e[0],e[1]]}):[]}
+
+var view="day", cur=clamp(today());
+function rec(s){return store.days[s]||{}}
+function row(x,r){
+ var v=r[x[0]];
+ return '<div class="row"><div><b>'+esc(x[1])+'</b><div class="dim">'+esc(x[2])+'</div></div>'+
+ '<button class="y" data-id="'+x[0]+'" data-v="1" aria-pressed="'+(v===1)+'" aria-label="Done: '+esc(x[1])+'">✓</button>'+
+ '<button class="n" data-id="'+x[0]+'" data-v="0" aria-pressed="'+(v===0)+'" aria-label="Not done: '+esc(x[1])+'">✗</button></div>';
+}
+function tally(s){
+ var r=rec(s), all=items(s).concat(exercises(s)), y=0,n=0;
+ all.forEach(function(x){if(r[x[0]]===1)y++;else if(r[x[0]]===0)n++});
+ return{yes:y,no:n,total:all.length};
+}
+function dayView(){
+ var r=rec(cur), t=tally(cur), k=workout(cur), h='';
+ h+='<div class="nav"><button data-go="-1" aria-label="Previous day">‹</button><div><h1>'+esc(nice(cur))+'</h1><div class="dim">Week '+week(cur)+' of 12 · '+(bulk(cur)?'Lean bulk, about 2,750 kcal':'Cut, about 2,400 kcal')+'</div></div><button data-go="1" aria-label="Next day">›</button></div>';
+ if(cur!==clamp(today()))h+='<button class="wide" data-today="1">Back to today</button>';
+ if(today()<START)h+='<div class="dim">The plan starts on '+esc(nice(START))+'.</div>';
+ h+='<div class="bar"><i style="width:'+Math.round(100*t.yes/t.total)+'%"></i></div><div class="dim">'+t.yes+' done, '+t.no+' not done, '+(t.total-t.yes-t.no)+' not marked</div>';
+ h+='<h2>Food and habits</h2><div class="card">'+items(cur).map(function(x){return row(x,r)}).join('')+'</div>';
+ if(k){
+  h+='<h2>'+esc(WORK[k][0])+'</h2>';
+  if(deload(cur))h+='<div class="warn">Deload week: same exercises and weights, about half the sets.</div>';
+  h+='<div class="dim">Warm up 5 minutes. Weights are starting targets; dumbbells are both hands combined. Add reps first and follow your latest numbers in Hevy.</div><div class="card">'+exercises(cur).map(function(x){return row(x,r)}).join('')+'</div>';
+ }else h+='<h2>Rest day</h2><div class="dim">Walk and recover.</div>';
+ h+='<label>Note for the day<textarea id="note" rows="2">'+esc(r.note||'')+'</textarea></label>';
+ return h;
+}
+function weekView(){
+ var h='<h1>Progress</h1><div class="dim">Tap a week’s day to open it. Score is the share of items marked done.</div>';
+ var mon="2026-12-21", now=week(clamp(today()));
+ for(var w=1;w<=12;w++){
+  var y=0,tot=0,days='';
+  for(var i=0;i<7;i++){
+   var s=add(mon,(w-1)*7+i);if(s<START)continue;
+   var t=tally(s);if(s<=today()){y+=t.yes;tot+=t.total}
+   days+='<button data-day="'+s+'" aria-label="'+esc(nice(s))+'">'+d(s).getUTCDate()+(t.yes+t.no?'<div class="dim">'+Math.round(100*t.yes/t.total)+'%</div>':'')+'</button>';
+  }
+  var c=store.weeks[w]||{};
+  h+='<div class="card pad"><b>Week '+w+'</b> <span class="dim">'+esc(nice(add(mon,(w-1)*7),{day:"numeric",month:"short"}))+(w===6||w===12?' · deload':'')+(tot?' · '+Math.round(100*y/tot)+'% done':'')+(c.waist?' · waist '+esc(c.waist)+' cm':'')+(c.weight?' · '+esc(c.weight)+' kg':'')+'</span><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:8px">'+days+'</div>';
+  h+='<details'+(w===now?' open':'')+'><summary class="dim" style="padding:10px 0">Weekly check-in</summary><label>Waist at navel, cm<input inputmode="decimal" data-w="'+w+'" data-f="waist" value="'+esc(c.waist||'')+'"></label><label>Weight, kg (3-morning average)<input inputmode="decimal" data-w="'+w+'" data-f="weight" value="'+esc(c.weight||'')+'"></label><label>Average steps<input inputmode="numeric" data-w="'+w+'" data-f="steps" value="'+esc(c.steps||'')+'"></label><label>Any lift that dropped?<input data-w="'+w+'" data-f="lift" value="'+esc(c.lift||'')+'"></label></details></div>';
+ }
+ return h;
+}
+function helpView(){
+ return '<h1>Plan and backup</h1><div class="card pad"><p><b>Cut:</b> 23 Dec to 16 Feb, about 2,400 kcal, protein at least 140–150 g.</p><p><b>Lean bulk:</b> from the date below to 14 Mar, about 2,750 kcal. Pause it if your waist reaches 92 cm.</p><label>Lean bulk starts (move earlier if your waist reaches 88 cm)<input type="date" id="bulk" min="'+START+'" max="2027-03-15" value="'+esc(store.bulk)+'"></label></div>'+
+ '<h2>Weekly rules</h2><div class="card pad"><p>No change in waist or weight for 2 weeks: cut 150 kcal (1 chapati and the nuts).</p><p>Losing over 0.6 kg a week during the cut: add 150 kcal.</p><p>A main lift drops two sessions in a row: add 150 kcal and check sleep.</p><p>Effort: leave 2–3 reps. When every set reaches 12 at that effort, add the smallest weight step.</p><p>Stop for sharp pain, numbness or tingling, and see a doctor or physio if it lasts.</p></div>'+
+ '<h2>Swaps</h2><div class="card pad"><p>No chicken or egg: 100 g low-fat paneer, 150 g firm tofu or 40 g dry soya chunks.</p><p>150 g cooked rice is about 2 chapatis. A katori is 150–200 ml. About 1 tsp oil per dish.</p></div>'+
+ '<h2>Backup</h2><div class="card pad"><div class="dim">Your ticks stay on this phone only. Save a copy to Notes every week or so.</div><button class="wide" id="copy">Copy backup</button><textarea id="backup" rows="4" placeholder="To restore, paste a backup here"></textarea><button class="wide" id="restore">Restore from the box above</button><div class="dim" id="msg" role="status"></div></div>';
+}
+function render(){
+ var h=saveOK?'':'<div class="warn"><b>Nothing is being saved here.</b> Open this page in Safari, not in a preview or a private tab.</div>';
+ h+=view==="day"?dayView():view==="week"?weekView():helpView();
+ document.getElementById("app").innerHTML=h;
+ document.getElementById("tabs").innerHTML=[["day","Today"],["week","Progress"],["help","Plan"]].map(function(t){return'<button data-tab="'+t[0]+'" aria-current="'+(view===t[0])+'">'+t[1]+'</button>'}).join('');
+}
+document.addEventListener("click",function(e){
+ var b=e.target.closest("button");if(!b)return;
+ var a=b.dataset;
+ if(a.id){var r=store.days[cur]||(store.days[cur]={}),v=+a.v;if(r[a.id]===v)delete r[a.id];else r[a.id]=v;save();var y=scrollY;render();scrollTo(0,y);return}
+ if(a.go){cur=clamp(add(cur,+a.go))}
+ else if(a.today){cur=clamp(today())}
+ else if(a.day){cur=a.day;view="day"}
+ else if(a.tab){view=a.tab;if(view==="day")cur=clamp(today())}
+ else if(b.id==="copy"){
+  var box=document.getElementById("backup"),msg=document.getElementById("msg");box.value=JSON.stringify(store);box.select();
+  var fail=function(){msg.textContent="Select all the text in the box and copy it."};
+  if(navigator.clipboard)navigator.clipboard.writeText(box.value).then(function(){msg.textContent="Copied. Paste it into Notes."},fail);else fail();
+  return}
+ else if(b.id==="restore"){
+  var m=document.getElementById("msg");
+  try{var j=JSON.parse(document.getElementById("backup").value);if(!j.days||!j.weeks)throw 0;
+   if(!confirm("Replace what is on this phone with this backup?"))return;
+   store=Object.assign({bulk:BULK},j);save();m.textContent="Restored."}catch(x){m.textContent="That is not a tracker backup."}
+  return}
+ else return;
+ render();scrollTo(0,0);
+});
+document.addEventListener("input",function(e){
+ var t=e.target;
+ if(t.id==="note"){(store.days[cur]||(store.days[cur]={})).note=t.value;save()}
+ else if(t.dataset.w){(store.weeks[t.dataset.w]||(store.weeks[t.dataset.w]={}))[t.dataset.f]=t.value;save()}
+});
+document.addEventListener("change",function(e){if(e.target.id==="bulk"&&e.target.value){store.bulk=e.target.value;save()}});
+var seen=today();
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&today()!==seen){seen=today();cur=clamp(seen);render()}});
+render();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+</script>
+</body>
+</html>
