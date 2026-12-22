@@ -126,7 +126,7 @@ function slots(s){
  return[
  ["wake","🌅","On waking",0,[I("Water","2 glasses, lemon if you like",0,0)],""],
  ["bf","🍳","Breakfast",90,m[0],m[1]],
- ["mid","🍎","Mid-morning snack",240,[FRU],"Whole fruit, not juice."],
+ ["mid","🍎","Mid-morning snack",240,[FRU,I("Skyr or thick curd","150 g",95,15)],"Whole fruit, not juice."],
  ["lunch","🍛","Lunch",390,m[2],m[3]],
  ["snack","🥛","Evening snack",600,[I("Roasted chana","30 g",110,6),I("Double-toned milk","150 ml, or tea with this milk, no sugar",70,5)],""],
  ["dinner","🍽️","Dinner",780,m[4],m[5]]];
@@ -204,8 +204,8 @@ function weekView(){
 function helpView(){
  var opt=[["auto","Match phone"],["light","Light"],["dark","Dark"]].map(function(o){return'<option value="'+o[0]+'"'+((store.theme||"auto")===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('');
  return '<h1>Plan and backup</h1><div class="card pad"><label>Theme<select id="theme">'+opt+'</select></label><label>I wake up at (meal times follow this)<input type="time" id="wake" value="'+esc(store.wake||"07:00")+'"></label></div>'+
- '<div class="warn"><b>Check first.</b> Do not use this plan if pregnant or breastfeeding. With thyroid, diabetes, PCOS, anaemia or another condition, ask a doctor first.</div>'+
- '<div class="card pad"><p>About 1,450–1,550 kcal and 60–75 g protein a day. This is a first estimate that assumes average height and light activity.</p><p>Aim to lose slowly, about 0.2–0.3 kg a week. Weigh 3 mornings a week and judge the trend over 2 weeks.</p><p>No change for 2–3 weeks: drop the evening milk or half a chapati. Losing faster than 0.6 kg a week, or feeling tired or dizzy: eat more, for example add 1 chapati.</p><p>When you reach your goal, add about 200 kcal and keep the habits.</p></div>'+
+ '<div class="warn"><b>Check first.</b> Do not use this plan if pregnant or breastfeeding. With any medical condition or regular medicine, check with a doctor first.</div>'+
+ '<div class="card pad"><p>About 1,550–1,650 kcal and 75–90 g protein a day. This is a gentle first estimate; the weekly trend decides.</p><p>Aim to lose slowly, about 0.2–0.3 kg a week. Weigh 3 mornings a week and judge the trend over 2 weeks.</p><p>No change for 2–3 weeks: drop the evening milk or half a chapati. Losing faster than 0.6 kg a week, or feeling tired or dizzy: eat more, for example add 1 chapati.</p><p>When you reach your goal, add about 200 kcal and keep the habits.</p></div>'+
  '<h2>Cooking for the family</h2><div class="card pad"><p>Cook one lunch and one dinner. Only the portions differ.</p><p>Children eat normal full portions and seconds when hungry. No diet or calorie cut for them.</p><p>About 1 tsp oil per serving of each dish.</p></div>'+
  '<h2>Backup</h2><div class="card pad"><div class="dim">Your ticks stay on this phone only. Save a copy to Notes every week or so.</div><button class="wide" id="copy">Copy backup</button><textarea id="backup" rows="4" placeholder="To restore, paste a backup here"></textarea><button class="wide" id="restore">Restore from the box above</button><div class="dim" id="msg" role="status"></div></div>';
 }
