@@ -1,7 +1,7 @@
 // Keeps a copy of the page so it opens without a connection.
-var C = "tracker-1";
+var C = "tracker-2";
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(C).then(function (c) { return c.addAll(["./", "index.html"]); }));
+  e.waitUntil(caches.open(C).then(function (c) { return c.addAll(["./", "index.html", "two/", "two/index.html"]); }));
   self.skipWaiting();
 });
 self.addEventListener("fetch", function (e) {
