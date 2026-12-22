@@ -75,7 +75,7 @@ function d(s){var p=s.split("-");return new Date(Date.UTC(+p[0],p[1]-1,+p[2]))}
 function iso(t){return t.toISOString().slice(0,10)}
 function add(s,n){return iso(new Date(+d(s)+n*DAY))}
 function today(){var n=new Date();return iso(new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())))}
-var START="2026-12-23", END="2027-03-14", BULK="2027-02-17";
+var START="2026-12-22", END="2027-03-14", BULK="2027-02-17";
 function clamp(s){return s<START?START:s>END?END:s}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
 function nice(s,o){return d(s).toLocaleDateString("en-GB",Object.assign({timeZone:"UTC"},o||{weekday:"short",day:"numeric",month:"short"}))}
@@ -121,7 +121,7 @@ B:["Upper A: chest and rows",[["Dumbbell bench press","warm-up 30 × 10, then 50
 C:["Lower B: hamstrings and glutes",[["Dumbbell Romanian deadlift","3 × 10 at 35 kg"],["Leg press","warm-up 60 × 8, then 100 × 8, 90 × 10, 90 × 10"],["Hip thrust (barbell)","2 × 12 at 45 kg"],["Leg curl","40 × 8, 35 × 11"],["Hip abduction","2 × 12 at 41 kg"],["Hip adduction","2 × 12 at 32 kg"],["Calf raise","2 × 12 at 77 kg"]]],
 D:["Upper B: back and shoulders",[["Lat pulldown","3 × 10 at 45 kg"],["Incline dumbbell press","35 kg × 11, 11, 10"],["Seated row","35 kg × 11, 11, 10"],["Shoulder press (machine)","2 × 10 at 30 kg"],["Chest fly","2 × 12 at 45 kg"],["Rear delt","2 × 12 at 35 kg"],["Preacher curl","25 kg × 12, 12, 10"],["Overhead triceps extension","3 × 12 at 25 kg"]]]};
 
-var FIRST={"2026-12-23":"A","2026-12-24":"B","2026-12-26":"C","2026-12-27":"D"};
+var FIRST={"2026-12-22":"A","2026-12-23":"B","2026-12-25":"C","2026-12-26":"D"};
 function workout(s){if(s<"2026-12-28")return FIRST[s];return{1:"A",2:"B",4:"C",5:"D"}[d(s).getUTCDay()]}
 function week(s){return Math.floor((+d(s)-+d("2026-12-21"))/(7*DAY))+1}
 function deload(s){var w=week(s);return w===6||w===12}
@@ -211,7 +211,7 @@ function weekView(){
 }
 function helpView(){
  var opt=[["auto","Match phone"],["light","Light"],["dark","Dark"]].map(function(o){return'<option value="'+o[0]+'"'+((store.theme||"auto")===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('');
- return '<h1>Plan and backup</h1><div class="card pad"><label>Theme<select id="theme">'+opt+'</select></label><label>I wake up at (meal times follow this)<input type="time" id="wake" value="'+esc(store.wake||"07:00")+'"></label></div><div class="card pad"><p><b>Cut:</b> 23 Dec to 16 Feb, about 2,300–2,400 kcal, protein at least 140–150 g.</p><p><b>Lean bulk:</b> from the date below to 14 Mar, about 2,700 kcal. Pause it if your waist reaches 92 cm.</p><label>Lean bulk starts (move earlier if your waist reaches 88 cm)<input type="date" id="bulk" min="'+START+'" max="2027-03-15" value="'+esc(store.bulk)+'"></label></div>'+
+ return '<h1>Plan and backup</h1><div class="card pad"><label>Theme<select id="theme">'+opt+'</select></label><label>I wake up at (meal times follow this)<input type="time" id="wake" value="'+esc(store.wake||"07:00")+'"></label></div><div class="card pad"><p><b>Cut:</b> 22 Dec to 16 Feb, about 2,300–2,400 kcal, protein at least 140–150 g.</p><p><b>Lean bulk:</b> from the date below to 14 Mar, about 2,700 kcal. Pause it if your waist reaches 92 cm.</p><label>Lean bulk starts (move earlier if your waist reaches 88 cm)<input type="date" id="bulk" min="'+START+'" max="2027-03-15" value="'+esc(store.bulk)+'"></label></div>'+
  '<h2>Weekly rules</h2><div class="card pad"><p>No change in waist or weight for 2 weeks: cut 150 kcal (1 chapati and the nuts).</p><p>Losing over 0.6 kg a week during the cut: add 150 kcal.</p><p>A main lift drops two sessions in a row: add 150 kcal and check sleep.</p><p>Effort: leave 2–3 reps. When every set reaches 12 at that effort, add the smallest weight step.</p><p>Stop for sharp pain, numbness or tingling, and see a doctor or physio if it lasts.</p></div>'+
  '<h2>Swaps</h2><div class="card pad"><p>No chicken or egg: 100 g low-fat paneer, 150 g firm tofu or 40 g dry soya chunks.</p><p>150 g cooked rice is about 2 chapatis. A katori is 150–200 ml. About 1 tsp oil per dish.</p></div>'+
  '<h2>Backup</h2><div class="card pad"><div class="dim">Your ticks stay on this phone only. Save a copy to Notes every week or so.</div><button class="wide" id="copy">Copy backup</button><textarea id="backup" rows="4" placeholder="To restore, paste a backup here"></textarea><button class="wide" id="restore">Restore from the box above</button><div class="dim" id="msg" role="status"></div></div>';
