@@ -101,7 +101,7 @@ var MEALS=[
  [I("Low-fat paneer bhurji","100 g paneer, 1 tsp oil",245,20),CH(2),SAB],"Capsicum and tomato make it more filling."],
 [[I("Moong dal chilla","2 (50 g dry dal, 1 tsp oil)",220,12),CUR1,FRU],"Soak the dal overnight. No chicken or egg today.",
  [RICE,RAJ,SAB,CUR,SAL],"Soak the rajma overnight.",
- [I("Soya chunk curry","40 g dry chunks, 1 tsp oil",190,21),CH(2),SAB],"Boil and squeeze the chunks before cooking."],
+ [I("Matar paneer","100 g low-fat paneer, 50 g peas, 1 tsp oil",285,23),CH(2),SAB],"Use a tomato-onion gravy, no cream."],
 [[I("Oats, cooked in water","50 g",190,6),I("Banana","1",100,1),I("Roasted peanuts","10 g",60,2.5)],"Add cinnamon; no sugar.",
  [CH(2),DAL,SAB,CUR,SAL],"Change the dal through the week: toor, moong, masoor.",
  [I("Chicken breast curry or grilled","150 g raw, 1 tsp oil",230,33),RICE,SAB,SAL],"Weigh the chicken raw."],
@@ -110,7 +110,7 @@ var MEALS=[
  [I("Firm tofu or paneer","150 g tofu or 100 g paneer, 1 tsp oil",225,19),CH(2),I("Palak or other sabzi","1 katori, 1 tsp oil",100,3)],"Blanched palak works well here."],
 [[I("Vegetable poha","60 g dry, 1 tsp oil",270,5),I("Roasted peanuts","10 g",60,2.5),CUR1],"Load it with peas and vegetables.",
  [CH(2),DAL,SAB,CUR,SAL],"Keep the sabzi generous.",
- [I("Egg curry","2 whole eggs + 2 whites, 1 tsp oil",220,19),CH(2),SAB],"No egg? Use 40 g soya chunks."],
+ [I("Egg curry","2 whole eggs + 2 whites, 1 tsp oil",220,19),CH(2),SAB],"No egg? Use 100 g low-fat paneer."],
 [[I("Paneer paratha","1 (30 g atta, 50 g low-fat paneer, 1 tsp ghee)",250,14),CUR1,FRU],"No chicken or egg today.",
  [RICE,RAJ,SAB,CUR,SAL],"Chole works instead of rajma.",
  [I("Firm tofu bhurji","150 g, 1 tsp oil",225,19),CH(2),SAB,SAL],"Crumble the tofu and cook like paneer bhurji."]];
@@ -213,7 +213,7 @@ function helpView(){
  var opt=[["auto","Match phone"],["light","Light"],["dark","Dark"]].map(function(o){return'<option value="'+o[0]+'"'+((store.theme||"auto")===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('');
  return '<h1>Plan and backup</h1><div class="card pad"><label>Theme<select id="theme">'+opt+'</select></label><label>I wake up at (meal times follow this)<input type="time" id="wake" value="'+esc(store.wake||"07:00")+'"></label></div><div class="card pad"><p><b>Cut:</b> 22 Dec to 16 Feb, about 2,300–2,400 kcal, protein at least 140–150 g.</p><p><b>Lean bulk:</b> from the date below to 14 Mar, about 2,700 kcal. Pause it if your waist reaches 92 cm.</p><label>Lean bulk starts (move earlier if your waist reaches 88 cm)<input type="date" id="bulk" min="'+START+'" max="2027-03-15" value="'+esc(store.bulk)+'"></label></div>'+
  '<h2>Weekly rules</h2><div class="card pad"><p>No change in waist or weight for 2 weeks: cut 150 kcal (1 chapati and the nuts).</p><p>Losing over 0.6 kg a week during the cut: add 150 kcal.</p><p>A main lift drops two sessions in a row: add 150 kcal and check sleep.</p><p>Effort: leave 2–3 reps. When every set reaches 12 at that effort, add the smallest weight step.</p><p>Stop for sharp pain, numbness or tingling, and see a doctor or physio if it lasts.</p></div>'+
- '<h2>Swaps</h2><div class="card pad"><p>No chicken or egg: 100 g low-fat paneer, 150 g firm tofu or 40 g dry soya chunks.</p><p>150 g cooked rice is about 2 chapatis. A katori is 150–200 ml. About 1 tsp oil per dish.</p></div>'+
+ '<h2>Swaps</h2><div class="card pad"><p>No chicken or egg: 100 g low-fat paneer or 150 g firm tofu.</p><p>150 g cooked rice is about 2 chapatis. A katori is 150–200 ml. About 1 tsp oil per dish.</p></div>'+
  '<h2>Backup</h2><div class="card pad"><div class="dim">Your ticks stay on this phone only. Save a copy to Notes every week or so.</div><button class="wide" id="copy">Copy backup</button><textarea id="backup" rows="4" placeholder="To restore, paste a backup here"></textarea><button class="wide" id="restore">Restore from the box above</button><div class="dim" id="msg" role="status"></div></div>';
 }
 var dark=matchMedia("(prefers-color-scheme: dark)");
