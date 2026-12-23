@@ -75,12 +75,12 @@ function d(s){var p=s.split("-");return new Date(Date.UTC(+p[0],p[1]-1,+p[2]))}
 function iso(t){return t.toISOString().slice(0,10)}
 function add(s,n){return iso(new Date(+d(s)+n*DAY))}
 function today(){var n=new Date();return iso(new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())))}
-var START="2026-12-22", END="2027-03-14", BULK="2027-02-17";
+var START="2026-12-22", END="2027-03-14", EXTRA="2026-12-24";
 function clamp(s){return s<START?START:s>END?END:s}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
 function nice(s,o){return d(s).toLocaleDateString("en-GB",Object.assign({timeZone:"UTC"},o||{weekday:"short",day:"numeric",month:"short"}))}
 
-var store={days:{},weeks:{},bulk:BULK}, saveOK=true;
+var store={days:{},weeks:{}}, saveOK=true;
 try{var raw=localStorage.getItem(KEY);if(raw)store=Object.assign(store,JSON.parse(raw));localStorage.setItem(KEY,JSON.stringify(store))}catch(e){saveOK=false}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store));saveOK=true}catch(e){saveOK=false}}
 
@@ -118,31 +118,30 @@ var MEALS=[
 var WORK={
 A:["Lower A: quads",[["Squat (machine)","warm-up 20 × 10 and 35 × 6, then 3 × 11 at 50 kg"],["Bulgarian split squat","2 × 12 a leg, 10 kg"],["Lying leg curl","35 kg × 11, 11, 10"],["Leg extension","3 × 12 at 55 kg"],["Standing calf raise","3 × 12 at 50 kg, knees soft"],["Plank","2 × 70 seconds"]]],
 D:["Upper A: chest and rows",[["Dumbbell bench press","warm-up 30 × 10, then 50 × 8, 45 × 11, 45 × 11"],["Chest-supported row","3 × 10 at 45 kg"],["Incline press (machine)","2 × 12 at 27 kg"],["Lat pulldown","3 × 12 at 40 kg"],["Lateral raise","15 kg × 12, 11, 10"],["Triceps pushdown","30 kg × 12, 12, 10"],["Cable curl","30 kg × 12, 12, 10"]]],
-C:["Lower B: hamstrings and glutes",[["Dumbbell Romanian deadlift","3 × 10 at 35 kg"],["Leg press","warm-up 60 × 8, then 100 × 8, 90 × 10, 90 × 10"],["Hip thrust (barbell)","2 × 12 at 45 kg"],["Leg curl","40 × 8, 35 × 11"],["Hip abduction","2 × 12 at 41 kg"],["Hip adduction","2 × 12 at 32 kg"],["Calf raise","2 × 12 at 77 kg"]]],
-B:["Upper B: back and shoulders",[["Lat pulldown","3 × 10 at 45 kg"],["Incline dumbbell press","35 kg × 11, 11, 10"],["Seated row","35 kg × 11, 11, 10"],["Shoulder press (machine)","2 × 10 at 30 kg"],["Chest fly","2 × 12 at 45 kg"],["Rear delt","2 × 12 at 35 kg"],["Preacher curl","25 kg × 12, 12, 10"],["Overhead triceps extension","3 × 12 at 25 kg"]]]};
+C:["Lower B: hamstrings and glutes",[["Dumbbell Romanian deadlift","3 × 10 at 35 kg"],["Leg press","warm-up 60 × 8, then 100 × 8, 90 × 10, 90 × 10"],["Hip thrust (barbell)","2 × 12 at 45 kg"],["Leg curl","40 × 8, 35 × 11, 35 × 11"],["Hip abduction","2 × 12 at 41 kg"],["Hip adduction","2 × 12 at 32 kg"],["Calf raise","2 × 12 at 77 kg"],["Cable crunch","2 × 12, leave 2 reps spare"]]],
+B:["Upper B: back and shoulders",[["Lat pulldown","3 × 10 at 45 kg"],["Incline dumbbell press","35 kg × 11, 11, 10"],["Seated row","35 kg × 11, 11, 10"],["Shoulder press (machine)","2 × 10 at 30 kg"],["Lateral raise","2 × 10–12 at 15 kg","x8"],["Chest fly","2 × 12 at 45 kg"],["Rear delt","2 × 12 at 35 kg"],["Preacher curl","25 kg × 12, 12, 10"],["Overhead triceps extension","3 × 12 at 25 kg"]]]};
 
 var FIRST={"2026-12-22":"A","2026-12-23":"B","2026-12-25":"C","2026-12-26":"D"};
 function workout(s){if(s<"2026-12-28")return FIRST[s];return{1:"A",2:"B",4:"C",5:"D"}[d(s).getUTCDay()]}
 function week(s){return Math.floor((+d(s)-+d("2026-12-21"))/(7*DAY))+1}
 function deload(s){var w=week(s);return w===6||w===12}
-function bulk(s){return s>=store.bulk}
 
 /* slots: [id, icon, title, minutes after wake-up, items, tip] ; ids match earlier ticks */
 function slots(s){
- var m=MEALS[d(s).getUTCDay()], b=bulk(s), extra=b?[I("Extra chapati","lean bulk",110,3.5)]:[];
+ var m=MEALS[d(s).getUTCDay()], extra=s>=EXTRA?[I("Extra chapati","30 g atta",110,3.5)]:[];
  return[
  ["wake","🌅","On waking",0,[I("Water","2 glasses, lemon if you like",0,0),I("Soaked almonds","5",35,1)],""],
  ["bf","🍳","Breakfast",90,m[0],m[1]],
  ["skyr","🥣","Mid-morning snack",240,[I("Skyr","150 g",95,15)],"Plain; add cinnamon if you like."],
  ["lunch","🍛","Lunch",390,m[2].concat(extra),m[3]],
- ["snack","🍎","Evening snack",600,[FRU,I("Roasted chana","30 g",110,6)].concat(b?[I("Mixed nuts","20 g, lean bulk",120,5)]:[]),"Eat this 60–90 minutes before training. Tea or coffee without sugar is fine."],
+ ["snack","🍎","Evening snack",600,[FRU,I("Roasted chana","30 g",110,6)],"Eat this 60–90 minutes before training. Tea or coffee without sugar is fine."],
  ["shake1","🥤","After training: shake 1",690,[I("Whey","1 scoop",120,24),I("Double-toned milk","250 ml",115,8),I("Creatine","3–4 g",0,0)],"On rest days, take it at the same time."],
- ["dinner","🍽️","Dinner",810,m[4].concat(extra),m[5]],
+ ["dinner","🍽️","Dinner",810,m[4],m[5]],
  ["shake2","🌙","Before bed: shake 2",900,[I("Whey","1 scoop",120,24),I("Double-toned milk","250 ml",115,8)],""]];
 }
 var HABITS=[["steps","Steps","Build up to 10,000"],["water","Water","2.5–3 L through the day"],["sleep","Sleep","7–9 hours last night"]];
 function items(s){return slots(s).map(function(x){return[x[0],x[2]]}).concat(HABITS)}
-function exercises(s){var k=workout(s);return k?WORK[k][1].map(function(e,i){return["x"+i,e[0],e[1]]}):[]}
+function exercises(s){var k=workout(s),added=0;return k?WORK[k][1].map(function(e,i){if(e[2]){added++;return[e[2],e[0],e[1]]}return["x"+(i-added),e[0],e[1]]}):[]}
 var CUES={"Squat (machine)":"Brace, knees follow toes, control the way down.","Bulgarian split squat":"Front foot flat; drop straight down.","Dumbbell bench press":"Shoulder blades back; lower to chest level with control.","Chest-supported row":"Chest stays on the pad; pull elbows to hips.","Dumbbell Romanian deadlift":"Push hips back; flat back, weights close to legs.","Leg press":"Lower back stays on the pad; don't lock knees hard.","Lat pulldown":"Chest up; drive elbows down.","Incline dumbbell press":"Elbows about 45° from your body."};
 
 var view="day", cur=clamp(today());
@@ -170,7 +169,7 @@ function dayView(){
  all.forEach(function(x,i){var c=sum(x[4],2),p=sum(x[4],3);kcal+=c;pro+=p;if(r[x[0]]===1){eaten+=c;ep+=p}
   if(isToday&&next<0&&r[x[0]]===undefined&&mins()+x[3]+60>=nm)next=i});
  var pc=Math.round(100*t.yes/t.total);
- var out='<div class="hero" data-time="'+time+'"><div class="nav"><button data-go="-1" aria-label="Previous day">‹</button><div><h1>'+esc(nice(cur))+'</h1><div class="sub">Week '+week(cur)+' of 12 · '+(bulk(cur)?'Lean bulk':'Cut')+' · '+esc(k?WORK[k][0]:'Rest day')+'</div></div><button data-go="1" aria-label="Next day">›</button></div>'+
+ var out='<div class="hero" data-time="'+time+'"><div class="nav"><button data-go="-1" aria-label="Previous day">‹</button><div><h1>'+esc(nice(cur))+'</h1><div class="sub">Week '+week(cur)+' of 12 · '+'Recomposition'+' · '+esc(k?WORK[k][0]:'Rest day')+'</div></div><button data-go="1" aria-label="Next day">›</button></div>'+
  '<div class="stats"><div class="ring" style="--p:'+pc+'" role="img" aria-label="'+pc+'% done"><span>'+pc+'%</span></div><div><div><b>'+eaten+'</b> of '+kcal+' kcal eaten</div><div><b>'+ep+'</b> of '+pro+' g protein</div><div class="sub">'+t.yes+' done · '+t.no+' missed · '+(t.total-t.yes-t.no)+' left</div></div></div></div>';
  var mon=add("2026-12-21",(week(cur)-1)*7);
  out+='<div class="strip">';
@@ -187,8 +186,8 @@ function dayView(){
  if(k){
   out+='<h2>'+esc(WORK[k][0])+'</h2>';
   if(deload(cur))out+='<div class="warn">Deload week: same exercises and weights, about half the sets.</div>';
-  out+='<div class="dim">Warm up 5 minutes, rest 1–3 minutes between sets, leave 2–3 reps. Weights are starting targets; dumbbells are both hands combined.</div><div class="card">'+exercises(cur).map(function(x){return row(x,r)}).join('')+'</div>';
- }else out+='<h2>Rest day</h2><div class="card pad">Walk, stretch and recover. Eat the same plan.</div>';
+  out+='<div class="dim">Warm up 5 minutes, rest 1–3 minutes between sets, leave 1–3 reps. Weights are starting targets; dumbbells are both hands combined.</div><div class="card">'+exercises(cur).map(function(x){return row(x,r)}).join('')+'</div>';
+ }else out+='<h2>Rest day</h2><div class="card pad">Walk, and on 2 rest days a week cycle easily for 20–30 minutes. Eat the same plan.</div>';
  out+='<h2>Daily habits</h2><div class="card">'+HABITS.map(function(x){return row(x,r)}).join('')+'</div>';
  out+='<label>Note for the day<textarea id="note" rows="2">'+esc(r.note||'')+'</textarea></label><div class="dim">Food figures are estimates for home cooking.</div>';
  return out;
@@ -211,8 +210,8 @@ function weekView(){
 }
 function helpView(){
  var opt=[["auto","Match phone"],["light","Light"],["dark","Dark"]].map(function(o){return'<option value="'+o[0]+'"'+((store.theme||"auto")===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('');
- return '<h1>Plan and backup</h1><div class="card pad"><label>Theme<select id="theme">'+opt+'</select></label><label>I wake up at (meal times follow this)<input type="time" id="wake" value="'+esc(store.wake||"07:00")+'"></label></div><div class="card pad"><p><b>Cut:</b> 22 Dec to 16 Feb, about 2,300–2,400 kcal, protein at least 140–150 g.</p><p><b>Lean bulk:</b> from the date below to 14 Mar, about 2,700 kcal. Pause it if your waist reaches 92 cm.</p><label>Lean bulk starts (move earlier if your waist reaches 88 cm)<input type="date" id="bulk" min="'+START+'" max="2027-03-15" value="'+esc(store.bulk)+'"></label></div>'+
- '<h2>Weekly rules</h2><div class="card pad"><p>No change in waist or weight for 2 weeks: cut 150 kcal (1 chapati and the nuts).</p><p>Losing over 0.6 kg a week during the cut: add 150 kcal.</p><p>A main lift drops two sessions in a row: add 150 kcal and check sleep.</p><p>Effort: leave 2–3 reps. When every set reaches 12 at that effort, add the smallest weight step.</p><p>Stop for sharp pain, numbness or tingling, and see a doctor or physio if it lasts.</p></div>'+
+ return '<h1>Plan and backup</h1><div class="card pad"><label>Theme<select id="theme">'+opt+'</select></label><label>I wake up at (meal times follow this)<input type="time" id="wake" value="'+esc(store.wake||"07:00")+'"></label></div><div class="card pad"><p><b>Goal:</b> hold 75.5–76.5 kg, lose fat and gain muscle. About 2,450 kcal and 150 g protein a day.</p><p><b>Cardio:</b> build to 8,000–10,000 steps, plus easy cycling for 20–30 minutes on 2 rest days.</p></div>'+
+ '<h2>Weekly rules</h2><div class="card pad"><p>Judge the weight average and waist over 2–3 weeks.</p><p>Weight falling more than 0.25 kg a week: add 150 kcal.</p><p>Weight or waist rising, or no waist change for 4 weeks: cut 150 kcal (1 chapati).</p><p>Lifts stalling for 2 weeks: check sleep and effort, then add 150 kcal.</p><p>Effort: leave 1–3 reps. When every set reaches 12 at that effort, add the smallest weight step.</p><p>Stop for sharp pain, numbness or tingling, and see a doctor or physio if it lasts.</p></div>'+
  '<h2>Swaps</h2><div class="card pad"><p>No chicken or egg: 100 g low-fat paneer or 150 g firm tofu.</p><p>150 g cooked rice is about 2 chapatis. A katori is 150–200 ml. About 1 tsp oil per dish.</p></div>'+
  '<h2>Backup</h2><div class="card pad"><div class="dim">Your ticks stay on this phone only. Save a copy to Notes every week or so.</div><button class="wide" id="copy">Copy backup</button><textarea id="backup" rows="4" placeholder="To restore, paste a backup here"></textarea><button class="wide" id="restore">Restore from the box above</button><div class="dim" id="msg" role="status"></div></div>';
 }
@@ -247,7 +246,7 @@ document.addEventListener("click",function(e){
   var m=document.getElementById("msg");
   try{var j=JSON.parse(document.getElementById("backup").value);if(!j.days||!j.weeks)throw 0;
    if(!confirm("Replace what is on this phone with this backup?"))return;
-   store=Object.assign({bulk:BULK},j);save();m.textContent="Restored."}catch(x){m.textContent="That is not a tracker backup."}
+   store=j;save();m.textContent="Restored."}catch(x){m.textContent="That is not a tracker backup."}
   return}
  else return;
  render();scrollTo(0,0);
@@ -258,7 +257,7 @@ document.addEventListener("input",function(e){
  else if(t.dataset.w){(store.weeks[t.dataset.w]||(store.weeks[t.dataset.w]={}))[t.dataset.f]=t.value;save()}
 });
 document.addEventListener("change",function(e){var t=e.target;if(!t.value)return;
- if(t.id==="bulk")store.bulk=t.value;else if(t.id==="theme")store.theme=t.value;else if(t.id==="wake")store.wake=t.value;else return;
+ if(t.id==="theme")store.theme=t.value;else if(t.id==="wake")store.wake=t.value;else return;
  save();theme()});
 var seen=today();
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&today()!==seen){seen=today();cur=clamp(seen);render()}else if(!document.hidden&&view==="day")render()});
